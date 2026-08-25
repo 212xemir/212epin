@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraPK - TikTok PK Arena</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    body { background: linear-gradient(#0a0a0a, #1f0033); font-family: system-ui; }
+    .neon { text-shadow: 0 0 20px #ff00ff, 0 0 35px #00ffff; }
+    .gift-float { animation: float 1.8s ease-in-out infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+    .big-gift { animation: bigGiftPop 1.3s ease; }
+    @keyframes bigGiftPop { 0% { transform: scale(0.1); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
+  </style>
+</head>
+<body class="text-white min-h-screen">
+
+<div class="max-w-6xl mx-auto p-6">
+
+  <div class="flex justify-between mb-8">
+    <h1 class="text-5xl font-bold neon">AuraPK</h1>
+    <div class="flex items-center gap-4">
+      <button onclick="openTokenModal()" class="bg-gradient-to-r from-pink-500 to-purple-600 px-8 py-3 rounded-full font-bold flex items-center gap-2">
+        💎 <span id="tokens">0</span>
+      </button>
+      <button onclick="toggleUserList()" class="bg-zinc-800 w-10 h-10 rounded-2xl flex items-center justify-center text-2xl">⋮</button>
+    </div>
+  </div>
+
+  <!-- Kullanıcı Listesi -->
+  <div id="userListPanel" class="hidden bg-zinc-900 rounded-3xl p-6 mb-8">
+    <h2 class="text-xl font-bold mb-4">Kullanıcılar (20 Kişi)</h2>
+    <div id="userList" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+  </div>
+
+  <div class="text-center mb-10">
+    <button onclick="startBattle()" class="bg-white text-black font-bold text-xl px-14 py-6 rounded-3xl hover:scale-105 transition">
+      ⚔️ PK SAVAŞI BAŞLAT
+    </button>
+  </div>
+
+  <!-- Savaş Ekranı -->
+  <div id="battleScreen" class="hidden bg-zinc-900 rounded-3xl p-8">
+
+    <div class="grid grid-cols-2 gap-10">
+
+      <div class="text-center">
+        <div class="w-28 h-28 mx-auto bg-gradient-to-br from-red-500 to-pink-500 rounded-3xl mb-4"></div>
+        <h2 id="leftName" class="text-3xl font-bold text-red-400"></h2>
+        <div class="mt-8 h-6 bg-zinc-800 rounded-full relative overflow-hidden">
+          <div id="leftBar" class="h-full bg-red-500 transition-all duration-700"></div>
+        </div>
+        <div id="leftScore" class="text-5xl font-bold text-red-400 mt-3">0</div>
+      </div>
+
+      <div class="text-center">
+        <div class="w-28 h-28 mx-auto bg-gradient-to-br from-blue-500 to-cyan-500 rounded-3xl mb-4"></div>
+        <h2 id="rightName" class="text-3xl font-bold text-blue-400"></h2>
+        <div class="mt-8 h-6 bg-zinc-800 rounded-full relative overflow-hidden">
+          <div id="rightBar" class="h-full bg-blue-500 transition-all duration-700"></div>
+        </div>
+        <div id="rightScore" class="text-5xl font-bold text-blue-400 mt-3">0</div>
+      </div>
+    </div>
+
+    <div class="text-center my-8">
+      <div id="timer" class="text-6xl font-bold text-yellow-400">70</div>
+      <div id="doubleMode" class="hidden text-red-500 font-bold text-lg mt-2">🔥 2X HEDİYE MODU AKTİF! (5 SANİYE) 🔥</div>
+    </div>
+
+    <div class="flex justify-center gap-8 my-8">
+      <button onclick="selectSide(0)" class="bg-red-600 px-10 py-4 rounded-2xl font-bold">KIRMIZI TARAF</button>
+      <button onclick="selectSide(1)" class="bg-blue-600 px-10 py-4 rounded-2xl font-bold">MAVİ TARAF</button>
+    </div>
+
+    <div class="mt-8">
+      <h3 class="text-center mb-6 text-xl">Hediye At</h3>
+      <div id="gifts" class="grid grid-cols-4 md:grid-cols-5 gap-4"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Jeton Modal -->
+<div id="tokenModal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-50">
+  <div class="bg-zinc-900 rounded-3xl p-8 max-w-md w-full mx-4">
+    <h2 class="text-3xl font-bold mb-6">Jeton Yükle</h2>
+    <div onclick="buyTokens(3000)" class="p-6 bg-zinc-800 rounded-2xl mb-3 cursor-pointer hover:bg-zinc-700">3.000 Jeton — ₺2500</div>
+    <div onclick="buyTokens(6600)" class="p-6 bg-zinc-800 rounded-2xl mb-3 cursor-pointer hover:bg-zinc-700">6.600 Jeton — ₺5100</div>
+    <div onclick="buyTokens(16500)" class="p-6 bg-zinc-800 rounded-2xl mb-3 cursor-pointer hover:bg-zinc-700">16.500 Jeton — ₺12900</div>
+    <div onclick="buyTokens(33000)" class="p-6 bg-zinc-800 rounded-2xl mb-3 cursor-pointer hover:bg-zinc-700">33.000 Jeton — ₺23300</div>
+    <div onclick="buyTokens(66000)" class="p-6 bg-zinc-800 rounded-2xl cursor-pointer hover:bg-zinc-700">66.000 Jeton — ₺36000</div>
+    <button onclick="closeModal()" class="mt-8 w-full py-4 bg-red-600 rounded-2xl">Kapat</button>
+  </div>
+</div>
+
+<script>
+// 20 Kullanıcı
+let users = ["SECO","ONUR SERMİK","MEF","ADEM KARTAL","ÖZDEMİR KOL","BARBAR","YEİSSO","YOUSEF","212 ACEDEMY","LUCKY ACEDEMY","ALEMDE SEKO","MEZARCI","AJDAR","SASUKE","DEHA","SAYENİZDE FERDİ","SEZERTEK","HURDACI","HALİLTM","SILA SOİL"];
+
+let tokens = 0;
+let selectedSide = 0;
+let leftScore = 0, rightScore = 0;
+let leftPlayer = "", rightPlayer = "";
+let isDoubleMode = false;
+
+// Jetonları localStorage'dan güvenli şekilde yükle
+try {
+  const savedTokens = localStorage.getItem("auraPK_tokens");
+  if (savedTokens) tokens = parseInt(savedTokens);
+} catch(e) {
+  console.log("localStorage kullanılamıyor, jetonlar geçici olarak saklanacak.");
+}
+
+const gifts = [
+  {e:"🌹", n:"Rose", p:1, pow:1},
+  {e:"❤️", n:"Love", p:99, pow:99},
+  {e:"🔥", n:"Fire", p:299, pow:299},
+  {e:"👑", n:"Crown", p:4999, pow:4999},
+  {e:"🦁", n:"Lion", p:29999, pow:29999},
+  {e:"🦅", n:"Eagle", p:14999, pow:14999},
+  {e:"🌌", n:"Universe", p:34999, pow:34999},
+  {e:"💎", n:"Diamond", p:6999, pow:6999},
+  {e:"🎆", n:"Fireworks", p:999, pow:999},
+  {e:"🏆", n:"Trophy", p:24999, pow:24999},
+  {e:"🌟", n:"Starfall", p:3999, pow:3999},
+  {e:"🪄", n:"Magic", p:15999, pow:15999},
+  {e:"💖", n:"Heart Burst", p:150, pow:150},
+  {e:"⚡", n:"Thunder", p:500, pow:500},
+  {e:"🌠", n:"Comet", p:1499, pow:1499}
+];
+
+function saveData() {
+  try {
+    localStorage.setItem("auraPK_tokens", tokens);
+  } catch(e) {}
+}
+
+function toggleUserList() {
+  document.getElementById("userListPanel").classList.toggle("hidden");
+}
+
+function renderUserList() {
+  const cont = document.getElementById("userList");
+  cont.innerHTML = users.map(u => `
+    <div class="bg-zinc-800 p-4 rounded-2xl text-center text-purple-300">${u}</div>
+  `).join('');
+}
+
+function startBattle() {
+  const shuffled = [...users].sort(() => 0.5 - Math.random());
+  leftPlayer = shuffled[0];
+  rightPlayer = shuffled[1];
+
+  document.getElementById("leftName").textContent = leftPlayer;
+  document.getElementById("rightName").textContent = rightPlayer;
+
+  leftScore = 0;
+  rightScore = 0;
+  isDoubleMode = false;
+
+  document.getElementById("battleScreen").classList.remove("hidden");
+  updateBars();
+  startTimer();
+}
+
+function updateBars() {
+  const total = leftScore + rightScore || 1;
+  const leftP = Math.floor((leftScore / total) * 100);
+  document.getElementById("leftBar").style.width = leftP + "%";
+  document.getElementById("rightBar").style.width = (100 - leftP) + "%";
+
+  document.getElementById("leftScore").textContent = leftScore.toLocaleString();
+  document.getElementById("rightScore").textContent = rightScore.toLocaleString();
+}
+
+function selectSide(side) { selectedSide = side; }
+
+function sendGift(emoji, name, price, power) {
+  if (tokens < price) return alert("Yeterli jeton yok!");
+
+  tokens -= price;
+  document.getElementById("tokens").textContent = tokens;
+  saveData();
+
+  const finalPower = isDoubleMode ? power * 2 : power;
+
+  if (selectedSide === 0) leftScore += finalPower;
+  else rightScore += finalPower;
+
+  updateBars();
+  showGiftEffect(emoji, name, finalPower);
+}
+
+function showGiftEffect(emoji, name, power) {
+  const isBig = power > 20000;
+  const el = document.createElement("div");
+  el.className = `fixed top-1/3 left-1/2 -translate-x-1/2 text-7xl md:text-8xl z-[9999] pointer-events-none ${isBig ? 'big-gift' : 'gift-float'}`;
+  el.innerHTML = `${emoji}<br><span class="text-2xl block mt-3">${name}</span>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2000);
+}
+
+function startTimer() {
+  let time = 70;
+  // Zorluk seviyesi: 0=kolay, 1=normal, 2=zor, 3=aşırı zor
+  // Genellikle zor (çoğu zaman 2), bazen aşırı, bazen normal, nadiren kolay
+  let difficulty = 2; // başlangıçta zor
+  let difficultyTimer = 0;
+
+  const interval = setInterval(() => {
+    time--;
+    document.getElementById("timer").innerHTML = time;
+
+    // Her 8-12 saniyede bir zorluk seviyesini değiştir (genellikle zor kalır)
+    difficultyTimer++;
+    if (difficultyTimer >= 8 + Math.floor(Math.random() * 5)) {
+      difficultyTimer = 0;
+      const roll = Math.random();
+      if (roll < 0.12) difficulty = 0;        // %12 kolay
+      else if (roll < 0.30) difficulty = 1;   // %18 normal
+      else if (roll < 0.78) difficulty = 2;   // %48 zor
+      else difficulty = 3;                    // %22 aşırı zor
+    }
+
+    if (time <= 35 && time > 30) {
+      isDoubleMode = true;
+      document.getElementById("doubleMode").classList.remove("hidden");
+    } else {
+      isDoubleMode = false;
+      document.getElementById("doubleMode").classList.add("hidden");
+    }
+
+    // Rakip hediyeleri - zorluk seviyesine göre daha agresif
+    // Orijinal şans ~0.55 idi, şimdi daha sık ve rakip tarafa ağırlıklı
+    let giftChance = 0.55;
+    let powerDivisor = 5;
+    let opponentBias = 0.55; // rakip tarafa gitme ihtimali
+
+    if (difficulty === 0) { // kolay
+      giftChance = 0.40;
+      powerDivisor = 7;
+      opponentBias = 0.45;
+    } else if (difficulty === 1) { // normal
+      giftChance = 0.60;
+      powerDivisor = 4.5;
+      opponentBias = 0.62;
+    } else if (difficulty === 2) { // zor (en sık)
+      giftChance = 0.78;
+      powerDivisor = 3.2;
+      opponentBias = 0.78;
+    } else { // aşırı zor
+      giftChance = 0.92;
+      powerDivisor = 2.1;
+      opponentBias = 0.90;
+    }
+
+    if (Math.random() < giftChance) {
+      const g = gifts[Math.floor(Math.random() * gifts.length)];
+      let power = Math.floor(g.pow / powerDivisor);
+      if (isDoubleMode) power *= 2;
+
+      // Aşırı zor modda ekstra güç boost
+      if (difficulty === 3 && Math.random() < 0.35) {
+        power = Math.floor(power * 1.6);
+      }
+
+      // Rakip tarafı tercih et (kullanıcının seçtiği tarafın tersi)
+      const goToOpponent = Math.random() < opponentBias;
+      if (goToOpponent) {
+        if (selectedSide === 0) rightScore += power;
+        else leftScore += power;
+      } else {
+        if (selectedSide === 0) leftScore += power;
+        else rightScore += power;
+      }
+
+      updateBars();
+    }
+
+    if (time <= 0) {
+      clearInterval(interval);
+      alert("🏆 PK Savaşı Bitti!");
+    }
+  }, 1000);
+}
+
+function openTokenModal() { document.getElementById("tokenModal").classList.remove("hidden"); }
+function closeModal() { document.getElementById("tokenModal").classList.add("hidden"); }
+function buyTokens(amt) {
+  tokens += amt;
+  document.getElementById("tokens").textContent = tokens;
+  saveData();
+  closeModal();
+}
+
+// Başlat
+renderUserList();
+renderGifts();
+
+function renderGifts() {
+  document.getElementById("gifts").innerHTML = gifts.map(g => `
+    <div onclick="sendGift('${g.e}', '${g.n}', ${g.p}, ${g.pow})" class="bg-zinc-800 hover:bg-zinc-700 rounded-3xl p-6 text-center cursor-pointer gift-float">
+      <div class="text-6xl mb-3">${g.e}</div>
+      <div class="font-bold">${g.n}</div>
+      <div class="text-purple-400">${g.p.toLocaleString()} Jeton</div>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>
+        run: |
+          echo Add other actions to build,
+          echo test, and deploy your project.
